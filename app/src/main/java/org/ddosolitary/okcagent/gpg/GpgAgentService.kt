@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Base64
 import android.util.Log
+import androidx.core.content.IntentCompat
 import com.bugsnag.android.Bugsnag
 import org.ddosolitary.okcagent.AgentService
 import org.ddosolitary.okcagent.R
@@ -44,7 +45,7 @@ class GpgAgentService : AgentService() {
 	}
 
 	override fun getErrorMessage(intent: Intent): String? {
-		return intent.getParcelableExtra<OpenPgpError>(RESULT_ERROR)?.message
+		return IntentCompat.getParcelableExtra(intent, RESULT_ERROR, OpenPgpError::class.java)?.message
 	}
 
 	override fun runAgent(port: Int, intent: Intent) {
@@ -182,13 +183,16 @@ class GpgAgentService : AgentService() {
 									return@runAgent
 								}
 								if (!handleSigResult(
-										resIntent.getParcelableExtra(RESULT_SIGNATURE)!!,
+										IntentCompat.getParcelableExtra(
+										resIntent, RESULT_SIGNATURE, OpenPgpSignatureResult::class.java
+									)!!,
 										controlOutput
 									)
 								) success = false
 								if (args.options.containsKey("decrypt")) {
-									val decRes: OpenPgpDecryptionResult =
-										resIntent.getParcelableExtra(RESULT_DECRYPTION)!!
+									val decRes = IntentCompat.getParcelableExtra(
+										resIntent, RESULT_DECRYPTION, OpenPgpDecryptionResult::class.java
+									)!!
 									val resStr = when (decRes.result) {
 										-1 -> "RESULT_NOT_ENCRYPTED"
 										0 -> "RESULT_INSECURE"

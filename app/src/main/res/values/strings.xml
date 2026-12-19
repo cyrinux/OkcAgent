@@ -1,10 +1,15 @@
 <resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 	<string name="app_name">OkcAgent</string>
 	<string name="button_add_ssh_key">Add SSH Key</string>
+	<string name="button_disable_battery_optimization">Disable Battery Optimization</string>
+	<string name="button_enable_notifications">Enable Notifications</string>
 	<string name="button_install">Install Now</string>
 	<string name="button_no">No</string>
 	<string name="button_ok">OK</string>
 	<string name="button_remove">Remove</string>
+	<string name="button_termux_copy">Copy &amp; open Termux</string>
+	<string name="button_termux_run">Run in Termux</string>
+	<string name="button_termux_setup">Set up Termux</string>
 	<string name="button_yes">Yes</string>
 	<string name="button_select_gpg_key">Select GPG Key</string>
 	<string name="channel_auth">Authorization requests</string>
@@ -13,6 +18,9 @@
 	<string name="error_api">Error occurred when invoking crypto provider.</string>
 	<string name="error_connect">Error occurred when connecting to the crypto provider. This app requires the OpenKeychain app to function properly. Please make sure that OpenKeychain has been installed on your device.</string>
 	<string name="error_duplicate_ssh_key">The key has already been added.</string>
+	<string name="error_fgs_not_allowed">Android refused to start the agent service from the background. Open OkcAgent and disable battery optimization for it, then try again.</string>
+	<string name="error_termux_permission">Permission to run commands in Termux was denied. Use \"Copy &amp; open Termux\" instead.</string>
+	<string name="error_termux_run">Could not run the setup in Termux: <xliff:g>%s</xliff:g>\nMake sure allow-external-apps = true is set in ~/.termux/termux.properties, or use \"Copy &amp; open Termux\".</string>
 	<string name="error_gpg_no_action">No supported action is found</string>
 	<string name="error_incompatible_gpg_proto_ver">okc-gpg is using an incompatible protocol version (<xliff:g>%d</xliff:g>), only version <xliff:g>%d</xliff:g> is supported.</string>
 	<string name="error_incompatible_ssh_proto_ver">okc-ssh-agent is using an incompatible protocol version (<xliff:g>%d</xliff:g>), only version <xliff:g>%d</xliff:g> is supported.</string>
@@ -34,11 +42,14 @@
 	<string name="text_error">Error</string>
 	<string name="text_error_reporting">Automatic error reporting</string>
 	<string name="text_error_reporting_message">This app uses the error reporting tools from Bugsnag, which will automatically send error reports to Bugsnag\'s servers when an error occurs or the app crashes. The reports contains some technical information to help the developer to diagnose and fix the errors. No personally identifiable information is collected.\nDo you want to enable automatic error reporting? You can always toggle this feature in settings later.</string>
+	<string name="text_battery_optimized">Battery optimization is enabled for this app. Android may then refuse to start the agent when okc-ssh-agent or okc-gpg call it from the terminal.</string>
 	<string name="text_has_gpg_key">GPG key selected: 0x<xliff:g>%016X</xliff:g></string>
 	<string name="text_no_gpg_key">No valid GPG key selected.</string>
+	<string name="text_notifications_disabled">Notifications are disabled. They are required to approve crypto operations and to report errors.</string>
 	<string name="text_no_provider">The OpenKeychain app, which this app relies upon, is not installed on this device. You need to install OpenKeychain before being able to use this app.</string>
 	<string name="text_no_ssh_key">No valid SSH key selected.</string>
 	<string name="text_settings">Settings</string>
 	<string name="text_terminate">Terminate</string>
+	<string name="text_termux_setup_message">This installs the okc-agents package and makes ~/.bashrc start okc-ssh-agent automatically.\n\n\"Run in Termux\" requires allow-external-apps = true in ~/.termux/termux.properties (run termux-reload-settings after changing it). Otherwise use \"Copy &amp; open Termux\" and paste the command.\n\n<xliff:g>%s</xliff:g></string>
 	<string name="text_waiting_provider">Waiting for crypto provider&#8230;</string>
 </resources>

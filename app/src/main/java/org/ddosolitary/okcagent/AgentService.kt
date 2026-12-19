@@ -3,10 +3,13 @@ package org.ddosolitary.okcagent
 import android.app.*
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.IntentCompat
 import java.util.concurrent.ArrayBlockingQueue
 import kotlin.concurrent.thread
 
@@ -63,7 +66,7 @@ abstract class AgentService : Service() {
 							flags = Intent.FLAG_ACTIVITY_NEW_TASK
 							putExtra(
 								IntentRunnerActivity.EXTRA_API_INTENT,
-								resIntent.getParcelableExtra<PendingIntent>(EXTRA_PENDING_INTENT)
+								IntentCompat.getParcelableExtra(resIntent, EXTRA_PENDING_INTENT, PendingIntent::class.java)
 							)
 							putExtra(
 								IntentRunnerActivity.EXTRA_CALLBACK_INTENT,
@@ -78,7 +81,7 @@ abstract class AgentService : Service() {
 								this,
 								port,
 								runnerIntent,
-								PendingIntent.FLAG_UPDATE_CURRENT
+								PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 							)
 							val notification = NotificationCompat.Builder(this, getString(R.string.channel_id_auth))
 								.setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -112,9 +115,13 @@ abstract class AgentService : Service() {
 		}
 	}
 
-	protected fun startForeground(title: Int, text: Int, id: Int) {
+	protected fun startForeground(title: Int, text: Int, idRes: Int) {
+		val id = resources.getInteger(idRes)
 		val intent = Intent(this, this.javaClass).apply { action = ACTION_TERMINATE_SERVICE }
-		val pi = PendingIntent.getService(this, id, intent, PendingIntent.FLAG_UPDATE_CURRENT)
+		val pi = PendingIntent.getService(
+			this, id, intent,
+			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+		)
 		val notification = NotificationCompat.Builder(this, getString(R.string.channel_id_service))
 			.setPriority(NotificationCompat.PRIORITY_MIN)
 			.setSmallIcon(R.drawable.ic_key)
@@ -122,7 +129,10 @@ abstract class AgentService : Service() {
 			.setContentText(getString(text))
 			.addAction(R.drawable.ic_stop, getString(R.string.text_terminate), pi)
 			.build()
-		startForeground(id, notification)
+		val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+			ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+		} else 0
+		ServiceCompat.startForeground(this, id, notification, type)
 	}
 
 	override fun onBind(intent: Intent): IBinder? = null
@@ -158,7 +168,9 @@ abstract class AgentService : Service() {
 				} else checkServiceExit()
 			}
 			ACTION_RESULT_CALLBACK -> threadMap[port]?.queue?.put(
-				NullableIntentHolder(intent.getParcelableExtra(IntentRunnerActivity.EXTRA_RESULT_INTENT))
+				NullableIntentHolder(
+					IntentCompat.getParcelableExtra(intent, IntentRunnerActivity.EXTRA_RESULT_INTENT, Intent::class.java)
+				)
 			) ?: checkServiceExit()
 			ACTION_TERMINATE_SERVICE -> stopSelf()
 		}

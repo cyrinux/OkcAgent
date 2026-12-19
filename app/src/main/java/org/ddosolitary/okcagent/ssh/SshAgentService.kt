@@ -3,6 +3,7 @@ package org.ddosolitary.okcagent.ssh
 import android.content.Intent
 import android.util.Base64
 import android.util.Log
+import androidx.core.content.IntentCompat
 import com.bugsnag.android.Bugsnag
 import org.ddosolitary.okcagent.AgentService
 import org.ddosolitary.okcagent.R
@@ -22,7 +23,7 @@ class SshAgentService : AgentService() {
 	}
 
 	override fun getErrorMessage(intent: Intent): String? {
-		return intent.getParcelableExtra<SshAuthenticationApiError>(EXTRA_ERROR)?.message
+		return IntentCompat.getParcelableExtra(intent, EXTRA_ERROR, SshAuthenticationApiError::class.java)?.message
 	}
 
 	override fun runAgent(port: Int, intent: Intent) {

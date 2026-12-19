@@ -3,7 +3,6 @@ package org.ddosolitary.okcagent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.core.content.ContextCompat
 import org.ddosolitary.okcagent.ssh.SshAgentService
 
 class SshProxyReceiver : BroadcastReceiver() {
@@ -21,7 +20,7 @@ class SshProxyReceiver : BroadcastReceiver() {
 			)
 			return
 		}
-		ContextCompat.startForegroundService(
+		startAgentService(
 			context,
 			Intent(context, SshAgentService::class.java).apply {
 				action = AgentService.ACTION_RUN_AGENT

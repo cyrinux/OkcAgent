@@ -13,11 +13,9 @@ class ErrorDialogActivity : AppCompatActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		setContentView(R.layout.activity_error_dialog)
+		val title = getString(R.string.text_error)
 		findViewById<TextView>(R.id.text_error).text =
-			"%s: %s".format(
-				getString(R.string.text_error),
-				intent.getStringExtra(EXTRA_ERROR_MESSAGE)
-			)
+			"$title: ${intent.getStringExtra(EXTRA_ERROR_MESSAGE)}"
 	}
 
 	fun onClickOk(@Suppress("UNUSED_PARAMETER") view: View) {
