@@ -5,6 +5,7 @@
 	android:layout_height="match_parent"
 	xmlns:app="http://schemas.android.com/apk/res-auto">
 	<com.google.android.material.appbar.AppBarLayout
+		android:id="@+id/app_bar"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:theme="@style/AppTheme.AppBarOverlay">
@@ -15,6 +16,7 @@
 			app:layout_scrollFlags="enterAlways" />
 	</com.google.android.material.appbar.AppBarLayout>
 	<LinearLayout
+		android:id="@+id/layout_content"
 		android:orientation="vertical"
 		android:layout_width="match_parent"
 		android:layout_height="match_parent"
@@ -48,6 +50,64 @@
 				android:layout_margin="@dimen/margin"
 				android:background="@android:color/darker_gray" />
 		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/layout_notifications"
+			android:orientation="vertical"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:visibility="gone">
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_margin="@dimen/margin"
+				android:text="@string/text_notifications_disabled"
+				android:textColor="@android:color/holo_red_light" />
+
+			<com.google.android.material.button.MaterialButton
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_margin="@dimen/margin"
+				android:text="@string/button_enable_notifications"
+				android:onClick="enableNotifications" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/layout_battery"
+			android:orientation="vertical"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:visibility="gone">
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_margin="@dimen/margin"
+				android:text="@string/text_battery_optimized" />
+
+			<com.google.android.material.button.MaterialButton
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_margin="@dimen/margin"
+				android:text="@string/button_disable_battery_optimization"
+				android:onClick="disableBatteryOptimization" />
+		</LinearLayout>
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/button_termux_setup"
+			style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_margin="@dimen/margin"
+			android:onClick="setupTermux"
+			android:text="@string/button_termux_setup" />
+
+		<View
+			android:layout_width="match_parent"
+			android:layout_height="1dp"
+			android:layout_margin="@dimen/margin"
+			android:background="@android:color/darker_gray" />
 
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/button_gpg_key"

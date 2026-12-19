@@ -6,7 +6,9 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import java.io.EOFException
 import java.io.InputStream
 import java.io.OutputStream
@@ -45,6 +47,19 @@ fun showError(context: Context, msg: String) {
 }
 
 fun showError(context: Context, resId: Int) = showError(context, context.getString(resId))
+
+/**
+ * Starts an agent service in the foreground. Since Android 12 this may be refused when the app
+ * is in the background and is not exempt (e.g. battery optimization is still enabled for it).
+ */
+fun startAgentService(context: Context, intent: Intent) {
+	try {
+		ContextCompat.startForegroundService(context, intent)
+	} catch (e: IllegalStateException) {
+		Log.e("OkcAgent", "Failed to start agent service", e)
+		showError(context, R.string.error_fgs_not_allowed)
+	}
+}
 
 fun writeString(output: OutputStream, str: String) {
 	val strBuf = str.toByteArray(Charsets.UTF_8)

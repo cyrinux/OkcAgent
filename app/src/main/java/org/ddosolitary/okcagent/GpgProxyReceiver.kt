@@ -3,7 +3,6 @@ package org.ddosolitary.okcagent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.core.content.ContextCompat
 import org.ddosolitary.okcagent.gpg.GpgAgentService
 
 class GpgProxyReceiver : BroadcastReceiver() {
@@ -21,7 +20,7 @@ class GpgProxyReceiver : BroadcastReceiver() {
 			)
 			return
 		}
-		ContextCompat.startForegroundService(
+		startAgentService(
 			context,
 			Intent(context, GpgAgentService::class.java).apply {
 				action = AgentService.ACTION_RUN_AGENT

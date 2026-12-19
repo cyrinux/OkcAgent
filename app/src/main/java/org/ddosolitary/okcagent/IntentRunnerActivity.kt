@@ -4,9 +4,12 @@ import android.app.Activity
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 
 class IntentRunnerActivity : AppCompatActivity() {
 	companion object {
@@ -21,38 +24,45 @@ class IntentRunnerActivity : AppCompatActivity() {
 		var reqIntent: Intent? = null
 	}
 
-	private val vm by lazy { ViewModelProvider(this)[RequestsViewModel::class.java] }
+	private val vm: RequestsViewModel by viewModels()
 
-	override fun onCreate(savedInstanceState: Bundle?) {
-		super.onCreate(savedInstanceState)
-		setContentView(R.layout.activity_intent_runner)
-		when (intent.action) {
-			ACTION_RUN_PENDING_INTENT -> {
-				vm.reqIntent = intent
-				startIntentSenderForResult(
-					intent.getParcelableExtra<PendingIntent>(EXTRA_API_INTENT)!!.intentSender,
-					0, null, 0, 0, 0
-				)
-			}
-			else -> finish()
-		}
-	}
-
-	override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-		super.onActivityResult(requestCode, resultCode, data)
-		val res = if (resultCode == Activity.RESULT_OK) data!! else null
-		val cbIntent = vm.reqIntent!!.getParcelableExtra<Intent>(EXTRA_CALLBACK_INTENT)!!
-		startService(cbIntent.apply { putExtra(EXTRA_RESULT_INTENT, res) })
+	private val launcher = registerForActivityResult(
+		ActivityResultContracts.StartIntentSenderForResult()
+	) { result ->
+		val res = if (result.resultCode == Activity.RESULT_OK) result.data else null
+		vm.reqIntent?.let { sendCallback(it, res) }
 		vm.reqIntent = null
 		finish()
 	}
 
+	private fun sendCallback(reqIntent: Intent, result: Intent?) {
+		val cbIntent = IntentCompat.getParcelableExtra(reqIntent, EXTRA_CALLBACK_INTENT, Intent::class.java)
+			?: return
+		startService(cbIntent.apply { putExtra(EXTRA_RESULT_INTENT, result) })
+	}
+
+	override fun onCreate(savedInstanceState: Bundle?) {
+		super.onCreate(savedInstanceState)
+		setContentView(R.layout.activity_intent_runner)
+		if (intent.action != ACTION_RUN_PENDING_INTENT) {
+			finish()
+			return
+		}
+		// Only launch once; after a configuration change the pending result is redelivered.
+		if (savedInstanceState != null) return
+		val apiIntent = IntentCompat.getParcelableExtra(intent, EXTRA_API_INTENT, PendingIntent::class.java)
+		if (apiIntent == null) {
+			finish()
+			return
+		}
+		vm.reqIntent = intent
+		launcher.launch(IntentSenderRequest.Builder(apiIntent.intentSender).build())
+	}
+
 	override fun onDestroy() {
 		if (!isChangingConfigurations) {
-			vm.reqIntent?.let {
-				val cbIntent = it.getParcelableExtra<Intent>(EXTRA_CALLBACK_INTENT)!!
-				startService(cbIntent.apply { putExtra(EXTRA_RESULT_INTENT, null as Intent?) })
-			}
+			vm.reqIntent?.let { sendCallback(it, null) }
+			vm.reqIntent = null
 		}
 		super.onDestroy()
 	}

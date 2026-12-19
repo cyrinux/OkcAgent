@@ -1,0 +1,23 @@
+plugins {
+	id 'com.android.library'
+}
+
+// Vendored from https://github.com/open-keychain/openpgp-api (Apache-2.0).
+// The artifact was only ever published to jcenter, which no longer serves it.
+android {
+	namespace 'org.openintents.openpgp'
+	compileSdk rootProject.ext.compileSdk
+	defaultConfig {
+		minSdk rootProject.ext.minSdk
+	}
+	buildFeatures {
+		aidl true
+	}
+	compileOptions {
+		sourceCompatibility JavaVersion.VERSION_17
+		targetCompatibility JavaVersion.VERSION_17
+	}
+	lint {
+		abortOnError false
+	}
+}
